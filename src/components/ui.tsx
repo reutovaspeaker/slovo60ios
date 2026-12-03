@@ -194,9 +194,9 @@ export function PlusButton({ onPress, size = 64 }: { onPress: () => void; size?:
         borderWidth: 3, borderColor: c.gold,
       })}
     >
-      <T w="b" size={size * 0.55} color="#1E1E1E" style={{ lineHeight: size * 0.62 }}>
-        +
-      </T>
+      {/* крестик из двух полосок — ровно по центру на любом шрифте */}
+      <View style={{ position: 'absolute', width: size * 0.46, height: size * 0.11, borderRadius: 3, backgroundColor: '#1E1E1E' }} />
+      <View style={{ position: 'absolute', width: size * 0.11, height: size * 0.46, borderRadius: 3, backgroundColor: '#1E1E1E' }} />
     </Pressable>
   );
 }
