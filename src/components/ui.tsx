@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import {
-  Dimensions, Pressable, PanResponder, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle,
+  Dimensions, Platform, Pressable, PanResponder, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -84,6 +84,9 @@ export function IconBadge({ name, size = 44 }: { name: IconName; size?: number }
   );
 }
 
+/** Отступ сверху: в браузере iPhone верхний край размывается, поэтому опускаем элементы ниже. */
+const TOP_GAP = Platform.OS === 'web' ? 28 : 8;
+
 /**
  * Экран: фон темы, безопасные поля, кнопка «назад», крупный заголовок, свайпы как на устройстве.
  * Свайп вправо — назад (по умолчанию), свайп влево — onSwipeLeft. Вертикальная прокрутка внутри не мешает.
@@ -145,7 +148,7 @@ export function Screen({
 
   return (
     <SafeAreaView style={[{ flex: 1, backgroundColor: black ? '#000' : c.bg }]} edges={['top', 'bottom']}>
-      <View style={[{ flex: 1 }, style]} {...pan.panHandlers}>
+      <View style={[{ flex: 1, paddingTop: TOP_GAP }, style]} {...pan.panHandlers}>
         {showBack || right ? (
           <View style={s.topBar}>
             {showBack ? (
