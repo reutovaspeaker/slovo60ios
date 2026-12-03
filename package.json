@@ -1,0 +1,21 @@
+{
+  "name": "slovo60-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "bases": "node tools/make_bases.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types tools/test_logic.mts",
+    "setup": "npm install && npx expo install react react-native react-native-screens react-native-safe-area-context react-native-svg @react-native-async-storage/async-storage expo-font expo-haptics expo-keep-awake expo-splash-screen expo-status-bar @react-navigation/native @react-navigation/native-stack react-dom react-native-web @expo/metro-runtime && npx expo install typescript @types/react -- --save-dev && npx expo install --fix",
+    "web": "expo start --web",
+    "build:web": "expo export -p web && node tools/pwa.mjs dist"
+  },
+  "dependencies": {
+    "expo": "~58.0.0"
+  },
+  "devDependencies": {}
+}

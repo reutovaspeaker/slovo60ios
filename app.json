@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "СЛОВО60",
+    "slug": "slovo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#101010",
+    "ios": {
+      "bundleIdentifier": "ru.tebeslovo.slovo60",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "ru.tebeslovo.slovo60",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#101010"
+      }
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/adaptive-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#101010"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3fcd6418-9c64-4741-96ad-0a36c483343d"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/pwa/pwa-192.png",
+      "name": "СЛОВО60",
+      "shortName": "СЛОВО60",
+      "themeColor": "#101010",
+      "backgroundColor": "#101010",
+      "lang": "ru"
+    },
+    "experiments": {
+      "baseUrl": "/slovo60ios"
+    }
+  }
+}
