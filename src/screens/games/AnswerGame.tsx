@@ -7,7 +7,7 @@ import { BubbleScreen } from '../../components/Bubble';
 import { ResultScreen } from '../../components/Result';
 import { TimerRing } from '../../components/TimerRing';
 import { useAwake, useCountdown, useSession } from '../../components/hooks';
-import { Band, Card, Hint, Screen, T } from '../../components/ui';
+import { Band, Card, Hint, Screen, T, fitSize } from '../../components/ui';
 import { SP } from '../../theme';
 import { Deck, fillTime, paced } from '../../logic/core';
 import { RULES } from '../../logic/rules';
@@ -128,7 +128,7 @@ export function makeAnswerGame(kind: Kind) {
           <View style={{ flex: 1, justifyContent: 'space-evenly', alignItems: 'center' }}>
             <TimerRing left={timer.left} total={timer.total} size={170} />
             <Band style={{ alignSelf: 'stretch', minHeight: 150 }}>
-              <T w="b" size={52} adjustsFontSizeToFit numberOfLines={2} style={{ textAlign: 'center' }}>
+              <T w="b" size={fitSize(round.main, 52, 2)} adjustsFontSizeToFit numberOfLines={2} style={{ textAlign: 'center' }}>
                 {round.main}
               </T>
             </Band>

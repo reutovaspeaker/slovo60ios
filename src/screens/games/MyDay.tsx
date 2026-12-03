@@ -6,7 +6,7 @@ import { BubbleScreen } from '../../components/Bubble';
 import { ResultScreen } from '../../components/Result';
 import { TimerRing } from '../../components/TimerRing';
 import { useAwake, useCountdown, useSession } from '../../components/hooks';
-import { Band, Screen, T } from '../../components/ui';
+import { Band, Screen, T, fitSize } from '../../components/ui';
 import { Deck } from '../../logic/core';
 import { RULES } from '../../logic/rules';
 import { upper, wordsFor } from '../../data/bases';
@@ -66,7 +66,7 @@ export function MyDayScreen() {
       <View style={{ flex: 1, justifyContent: 'space-evenly', alignItems: 'center' }}>
         <TimerRing left={timer.left} total={timer.total} size={150} />
         <Band style={{ alignSelf: 'stretch', minHeight: 150 }}>
-          <T w="b" size={52} adjustsFontSizeToFit numberOfLines={2} style={{ textAlign: 'center' }}>
+          <T w="b" size={fitSize(word, 52, 2)} adjustsFontSizeToFit numberOfLines={2} style={{ textAlign: 'center' }}>
             {word}
           </T>
         </Band>

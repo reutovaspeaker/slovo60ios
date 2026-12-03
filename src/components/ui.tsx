@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import {
-  Pressable, PanResponder, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle,
+  Dimensions, Pressable, PanResponder, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -343,6 +343,17 @@ export function Hint({ children, style }: { children: string; style?: StyleProp<
       </T>
     </View>
   );
+}
+
+/**
+ * Размер шрифта, чтобы слово влезло в полосу по ширине (в браузере adjustsFontSizeToFit не работает).
+ * lines — сколько строк можно занять.
+ */
+export function fitSize(text: string, base: number, lines = 1): number {
+  const avail = Math.min(Dimensions.get('window').width, 600) - 2 * SP - 40;
+  const longest = Math.max(1, ...text.split(/\s+/).map((w) => w.length));
+  const perLine = Math.max(longest, Math.ceil(text.length / lines));
+  return Math.max(20, Math.min(base, Math.floor(avail / (perLine * 0.64))));
 }
 
 /** Золотой круглый «+». */

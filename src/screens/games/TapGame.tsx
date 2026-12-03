@@ -6,7 +6,7 @@ import { BubbleScreen } from '../../components/Bubble';
 import { ResultScreen } from '../../components/Result';
 import { TimerRing } from '../../components/TimerRing';
 import { useAwake, useCountdown, useSession } from '../../components/hooks';
-import { Band, Hint, PlusButton, Screen, T } from '../../components/ui';
+import { Band, Hint, PlusButton, Screen, T, fitSize } from '../../components/ui';
 import { Deck, abbrLetters, fillTime, paced } from '../../logic/core';
 import { aggregate } from '../../logic/stats';
 import { RULES } from '../../logic/rules';
@@ -108,7 +108,7 @@ export function makeTapGame(kind: Kind) {
               </View>
             ) : (
               content.map((w, i) => (
-                <T key={i} w="b" size={content.length > 1 ? 40 : 52} adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>
+                <T key={i} w="b" size={fitSize(w, content.length > 1 ? 40 : 52)} adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>
                   {w}
                 </T>
               ))
