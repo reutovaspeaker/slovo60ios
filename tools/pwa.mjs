@@ -69,8 +69,13 @@ const head = `
 <style>html,body{background:${BG};overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}</style>
 <script>
 if ('serviceWorker' in navigator) {
+  // была старая версия — после установки новой один раз перезагружаемся, чтобы её показать
+  var hadSW = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (hadSW && !reloaded) { reloaded = true; location.reload(); }
+  });
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('${base}/sw.js', { scope: '${base}/' });
+    navigator.serviceWorker.register('${base}/sw.js', { scope: '${base}/', updateViaCache: 'none' });
   });
 }
 </script>`;
@@ -95,7 +100,7 @@ const FILES = ${JSON.stringify(urls)};
 const INDEX = '${base}/';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
