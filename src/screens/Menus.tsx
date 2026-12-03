@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Alert, Image, Platform, ScrollView, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
@@ -9,6 +9,7 @@ import { SETTINGS } from '../logic/settings';
 import { aggregate, streakDays } from '../logic/stats';
 import { BASES } from '../data/bases';
 import { useStore } from '../store';
+import { useCloud } from '../cloud';
 import { R, SP } from '../theme';
 import { speechTimer, useSpeechTimer } from './utils/Timer';
 
@@ -28,9 +29,39 @@ function confirmAction(title: string, text: string, ok: string, onOk: () => void
 
 const pl = (n: number, a: string, b: string, c: string) => `${n} ${plural(n, a, b, c)}`;
 
+/** Нажали на уведомление — открыть раздел «Тебе слово» (адрес ?open=cloud или сообщение от обработчика уведомлений). */
+function useOpenFromNotification(open: () => void) {
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const w = globalThis as any;
+    try {
+      const q = new URLSearchParams(w.location?.search ?? '');
+      if (q.get('open') === 'cloud') {
+        w.history?.replaceState?.(null, '', w.location.pathname);
+        open();
+      }
+    } catch {
+      // нет адресной строки — пропускаем
+    }
+    const sw = w.navigator?.serviceWorker;
+    const onMsg = (e: { data?: { type?: string } }) => { if (e.data?.type === 'open-cloud') open(); };
+    sw?.addEventListener?.('message', onMsg);
+    return () => sw?.removeEventListener?.('message', onMsg);
+  }, [open]);
+}
+
 export function HomeScreen() {
   const nav = useNavigation<any>();
   const { journal, colors: c } = useStore();
+  const cloud = useCloud();
+  useOpenFromNotification(React.useCallback(() => nav.navigate('Cloud'), [nav]));
+  const cloudSub = !cloud.on
+    ? 'Кабинет, тренер, уведомления'
+    : cloud.newCount
+      ? `Новое от тренера: ${cloud.newCount}`
+      : cloud.student
+        ? `Кабинет: ${cloud.student}`
+        : `Код ${cloud.code} · не привязано`;
   const streak = streakDays(journal);
   const today = new Date().toDateString();
   const todayCount = journal.filter((e) => new Date(e.ts * 1000).toDateString() === today).length;
@@ -76,6 +107,17 @@ export function HomeScreen() {
           title="Рекорды"
           sub={journal.length ? `${pl(journal.length, 'тренировка', 'тренировки', 'тренировок')} · ${totalMin} мин` : 'Здесь появится статистика'}
           onPress={() => nav.navigate('Records')}
+        />
+        <MenuRow
+          icon="bell"
+          title="Тебе слово"
+          sub={cloudSub}
+          onPress={() => nav.navigate('Cloud')}
+          right={cloud.newCount ? (
+            <View style={{ minWidth: 24, height: 24, borderRadius: 12, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
+              <T w="b" size={13} color={c.onGold} style={{ lineHeight: 16 }}>{cloud.newCount}</T>
+            </View>
+          ) : undefined}
         />
         <MenuRow icon="sliders" title="Настройки" sub="Темп, база слов, тема" onPress={() => nav.navigate('Settings')} />
       </ScrollView>
@@ -157,6 +199,7 @@ function Stat({ value, label }: { value: string | number; label: string }) {
 
 export function RecordsScreen() {
   const { journal, colors: c } = useStore();
+  const cloud = useCloud();
   const agg = aggregate(journal);
   const totalMin = Math.round(journal.reduce((a, e) => a + e.sec, 0) / 60);
   const streak = streakDays(journal);
@@ -170,6 +213,11 @@ export function RecordsScreen() {
           <View style={{ width: 1, backgroundColor: c.line }} />
           <Stat value={streak} label={`${plural(streak, 'день', 'дня', 'дней')} подряд`} />
         </Card>
+        {cloud.on && cloud.student ? (
+          <T size={13} color={c.textDim} style={{ marginHorizontal: 4, lineHeight: 18 }}>
+            {`Рекорды и тренировки видны в кабинете «Тебе слово» — вам и вашему тренеру.${cloud.pending ? ` Ждут отправки: ${cloud.pending}.` : ''}`}
+          </T>
+        ) : null}
         <SectionLabel>По упражнениям</SectionLabel>
         <View style={{ backgroundColor: c.card, borderColor: c.line, borderWidth: 1, borderRadius: R.md + 2, overflow: 'hidden' }}>
           {ALL_ACTIVITIES.map((t, i) => {
@@ -260,11 +308,11 @@ export function SettingsScreen() {
             label="Очистить рекорды"
             size={16}
             color={c.warn}
-            onPress={() => confirmAction('Очистить рекорды?', 'Вся статистика тренировок будет удалена. Это нельзя отменить.', 'Удалить', clearJournal, true)}
+            onPress={() => confirmAction('Очистить рекорды?', 'Вся статистика тренировок на телефоне будет удалена. Это нельзя отменить. То, что уже ушло в кабинет «Тебе слово», там сохранится.', 'Удалить', clearJournal, true)}
           />
         </View>
         <T size={13} color={c.textDim} style={{ textAlign: 'center', marginTop: 14 }}>
-          СЛОВО60 · tebeslovo.ru · v1.0
+          СЛОВО60 · tebeslovo.ru · v1.1
         </T>
       </ScrollView>
     </Screen>

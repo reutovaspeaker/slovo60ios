@@ -6,6 +6,9 @@ import {
 } from '../src/logic/core.ts';
 import { DEFAULT_SETTINGS, SETTINGS, clampSetting } from '../src/logic/settings.ts';
 import { addEntry, aggregate, streakDays } from '../src/logic/stats.ts';
+import {
+  CODE_RE, b64urlToBytes, fmtMin, makeCode, makeKey, numberJournal, pendingEvents, recordsOf, serverTrainer, stepRemind,
+} from '../src/logic/cloud.ts';
 import { readFileSync } from 'node:fs';
 
 let n = 0;
@@ -98,4 +101,44 @@ t('базы собраны', () => {
   for (const list of [b.questions, b.emotions, b.roles, b.theses, b.twisters, b.roleQuestions])
     for (const line of list) assert.ok(!line.startsWith('#') && line.trim() === line);
 });
+
+t('«Тебе слово»: код и ключ устройства как у тренажёра', () => {
+  for (let i = 0; i < 2000; i++) assert.match(makeCode(), CODE_RE);
+  assert.equal(makeCode(new Uint8Array([0, 1, 2, 3, 4, 5, 6, 30])), '2345-678Z');
+  assert.match(makeKey(), /^[0-9a-f]{64}$/);
+  assert.notEqual(makeKey(), makeKey());
+});
+t('«Тебе слово»: номера журнала, отправка, рекорды', () => {
+  const j = [
+    { tr: 'abbr' as const, sec: 60, score: 12, done: true, ts: 1760000000 },
+    { tr: 'tele' as const, sec: 90, score: -1, done: true, ts: 1760000100 },
+    { tr: 'abbr' as const, sec: 30, score: 20, done: false, ts: 1760000200 },
+  ];
+  const n = numberJournal(j, 1);
+  assert.deepEqual(n.journal.map((e) => e.seq), [1, 2, 3]);
+  assert.equal(n.nextSeq, 4);
+  // повторная нумерация ничего не меняет и не сбивает счётчик
+  const n2 = numberJournal(n.journal, 2);
+  assert.equal(n2.journal, n.journal);
+  assert.equal(n2.nextSeq, 4);
+  const p = pendingEvents(n.journal, 1);
+  assert.deepEqual(p.map((e) => e.seq), [2, 3]);
+  assert.equal(p[0].tr, 'prompter', 'телесуфлёр в кабинете — prompter');
+  assert.equal(p[0].score, null, 'без счёта — null');
+  assert.equal(pendingEvents(n.journal, 0, 2).length, 2);
+  assert.deepEqual(recordsOf(n.journal), { abbr: 12 }, 'рекорд — только доигранные раунды');
+  assert.equal(serverTrainer('slovo60'), 'slovo60');
+  // после очистки журнала номера продолжаются
+  assert.equal(numberJournal([], 4).nextSeq, 4);
+});
+t('«Тебе слово»: ключ VAPID и время напоминания', () => {
+  const bytes = b64urlToBytes('BDicYegcmy8YKuyA25kGGOt2rs0qgsFH5dol5SCKxtsgEr7ZbOonWJkudgaQIYetlbsT4_10StUxvrgrZZymbhI');
+  assert.equal(bytes.length, 65);
+  assert.equal(bytes[0], 4);
+  assert.equal(fmtMin(19 * 60), '19:00');
+  assert.equal(fmtMin(7 * 60 + 30), '7:30');
+  assert.equal(stepRemind(23 * 60 + 30, 1), 0);
+  assert.equal(stepRemind(0, -1), 23 * 60 + 30);
+});
+
 console.log(`\n${n} проверок пройдено`);

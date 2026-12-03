@@ -26,7 +26,7 @@ export function T({
 // ---------- иконки (линейные, 24×24) ----------
 
 export type IconName =
-  | 'back' | 'chevron' | 'mic' | 'wind' | 'trophy' | 'sliders' | 'play' | 'flame' | 'clock' | 'smile' | 'book';
+  | 'back' | 'chevron' | 'mic' | 'wind' | 'trophy' | 'sliders' | 'play' | 'flame' | 'clock' | 'smile' | 'book' | 'bell';
 
 export function Icon({ name, size = 22, color, stroke = 2 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
   const c = useColors();
@@ -69,6 +69,7 @@ export function Icon({ name, size = 22, color, stroke = 2 }: { name: IconName; s
           <Path d="M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01" {...p} />
         </>
       )}
+      {name === 'bell' && <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16zM10 20.5a2 2 0 0 0 4 0" {...p} />}
       {name === 'book' && <Path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2V5zM4 20a2 2 0 0 0 2 2h13v-4M8 7h7M8 11h5" {...p} />}
     </Svg>
   );
