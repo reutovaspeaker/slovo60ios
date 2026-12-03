@@ -25,15 +25,17 @@ export function ResultScreen({
     <BubbleScreen
       who="olya"
       onOk={back}
+      okLabel="В МЕНЮ"
+      okKind="frame"
       onBack={back}
-      extra={<Btn label="ЕЩЁ" onPress={onAgain} kind="fill" size={20} style={{ minWidth: 130 }} />}
+      extra={<Btn label="ЕЩЁ РАЗ" onPress={onAgain} kind="fill" size={20} style={{ minWidth: 150 }} />}
     >
       <View style={{ alignItems: 'center', paddingVertical: 12 }}>
-        <T w="b" size={30}>
+        <T w="b" size={value !== undefined ? 16 : 36} color={value !== undefined ? c.textDim : c.gold} style={{ letterSpacing: value !== undefined ? 1.5 : 0.5, lineHeight: value !== undefined ? 20 : 44 }}>
           {title}
         </T>
         {value !== undefined ? (
-          <T w="b" size={84} color={c.gold} style={{ lineHeight: 96, marginTop: 6 }}>
+          <T w="b" size={96} color={c.gold} style={{ lineHeight: 108, marginTop: 4 }}>
             {String(value)}
           </T>
         ) : null}

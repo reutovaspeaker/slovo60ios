@@ -6,7 +6,7 @@ import { BubbleScreen } from '../../components/Bubble';
 import { ResultScreen } from '../../components/Result';
 import { TimerRing } from '../../components/TimerRing';
 import { useAwake, useCountdown, useSession } from '../../components/hooks';
-import { Band, PlusButton, Screen, T } from '../../components/ui';
+import { Band, Hint, PlusButton, Screen, T } from '../../components/ui';
 import { Deck, abbrLetters, fillTime, paced } from '../../logic/core';
 import { aggregate } from '../../logic/stats';
 import { RULES } from '../../logic/rules';
@@ -98,7 +98,7 @@ export function makeTapGame(kind: Kind) {
                 {content.map((ch, i) => (
                   <View
                     key={i}
-                    style={{ width: 84, height: 96, borderWidth: 3, borderColor: c.gold, borderRadius: 10, backgroundColor: c.tile, alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: 84, height: 96, borderWidth: 1, borderColor: c.goldLine, borderRadius: 18, backgroundColor: c.tile, alignItems: 'center', justifyContent: 'center' }}
                   >
                     <T w="b" size={60} style={{ lineHeight: 70 }}>
                       {ch}
@@ -114,15 +114,13 @@ export function makeTapGame(kind: Kind) {
               ))
             )}
           </Band>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 36 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 28 }}>
             <T w="b" size={64} style={{ lineHeight: 74, minWidth: 80, textAlign: 'right' }}>
               {score}
             </T>
             <PlusButton onPress={onTap} size={76} />
           </View>
-          <T size={15} color={c.textDim}>
-            {kind === 'slovo60' ? 'назвал слово — тапни' : kind === 'abbr' ? 'расшифровал — тапни' : 'связал — тапни'}
-          </T>
+          <Hint>{kind === 'slovo60' ? 'назвал слово — тапни' : kind === 'abbr' ? 'расшифровал — тапни' : 'связал — тапни'}</Hint>
         </Pressable>
       </Screen>
     );

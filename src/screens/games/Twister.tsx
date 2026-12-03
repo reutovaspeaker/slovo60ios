@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { BubbleScreen } from '../../components/Bubble';
 import { useAwake, useSession } from '../../components/hooks';
-import { Card, Screen, T } from '../../components/ui';
+import { Card, Hint, Screen, T } from '../../components/ui';
 import { Deck } from '../../logic/core';
 import { RULES } from '../../logic/rules';
 import { BASES } from '../../data/bases';
@@ -38,18 +38,14 @@ export function TwisterScreen() {
   if (phase === 'intro') return <BubbleScreen text={RULES.twist} onOk={start} />;
 
   return (
-    <Screen onSwipeLeft={next} title="СКОРОГОВОРКИ">
-      <Pressable onPress={next} style={{ flex: 1, padding: 16, justifyContent: 'center' }}>
-        <Card style={{ minHeight: 260, justifyContent: 'center' }}>
+    <Screen onSwipeLeft={next} title="Скороговорки">
+      <Pressable onPress={next} style={{ flex: 1, paddingHorizontal: 20, paddingBottom: 20, justifyContent: 'center' }}>
+        <Card gold style={{ minHeight: 260, justifyContent: 'center', padding: 24 }}>
           <T w="m" size={30} style={{ lineHeight: 40, textAlign: 'center' }}>
             {text}
           </T>
         </Card>
-        <View style={{ alignItems: 'center', marginTop: 20 }}>
-          <T size={16} color={c.textDim}>
-            {`прочитано: ${n} · тап или свайп влево — следующая`}
-          </T>
-        </View>
+        <Hint style={{ marginTop: 20 }}>{`прочитано: ${n} · тап — следующая`}</Hint>
       </Pressable>
     </Screen>
   );

@@ -1,4 +1,4 @@
-// Палитра устройства (ui_kit.cpp): каждый тёмный цвет имеет парный светлый.
+// Палитра СЛОВО60: тёмная (основная) и светлая. Золото — фирменный акцент.
 
 export interface Palette {
   dark: boolean;
@@ -6,12 +6,16 @@ export interface Palette {
   text: string;
   textDim: string; // второстепенный текст
   card: string; // карточка, кнопка, окно
-  card2: string; // карточка через одну
+  card2: string; // вложенная карточка, кнопки степпера
   tile: string; // плитка
   track: string; // дорожка таймера
+  line: string; // тонкая граница и разделители
   offline: string;
   gold: string;
   gold2: string; // яркое золото: «+», кнопка ДА
+  goldSoft: string; // золотая подложка под иконки и бейджи
+  goldLine: string; // золотая тонкая рамка
+  onGold: string; // текст на золоте
   bubble: string; // облачко-реплика на экранах правил и итогов
   warn: string; // последние секунды
   band: string; // полоса со словом
@@ -19,36 +23,44 @@ export interface Palette {
 
 export const DARK: Palette = {
   dark: true,
-  bg: '#101010',
-  text: '#FFFFFF',
-  textDim: '#DCDCDC',
-  card: '#2A2A2A',
-  card2: '#4A4A4A',
-  tile: '#151515',
-  track: '#363636',
+  bg: '#0E0E10',
+  text: '#F5F2EC',
+  textDim: '#9C988F',
+  card: '#19191C',
+  card2: '#242428',
+  tile: '#141417',
+  track: '#2A2A2F',
+  line: 'rgba(255,255,255,0.08)',
   offline: '#6A6A6A',
-  gold: '#BB9651',
-  gold2: '#FFC925',
-  bubble: '#2F2F25',
+  gold: '#CBA45E',
+  gold2: '#F0C66E',
+  goldSoft: 'rgba(203,164,94,0.14)',
+  goldLine: 'rgba(203,164,94,0.38)',
+  onGold: '#1A140A',
+  bubble: '#1B1A17',
   warn: '#FF6A4D',
-  band: '#1C1C1C',
+  band: '#17171A',
 };
 
 export const LIGHT: Palette = {
   dark: false,
-  bg: '#C6C6C6',
-  text: '#1E1E1E',
-  textDim: '#464646',
-  card: '#DEDEDE',
-  card2: '#D4D4D4',
-  tile: '#E6E6E6',
-  track: '#B6B6B6',
+  bg: '#F3F1EC',
+  text: '#1B1A17',
+  textDim: '#6F6A61',
+  card: '#FFFFFF',
+  card2: '#EFEBE3',
+  tile: '#FAF8F4',
+  track: '#E3DED4',
+  line: 'rgba(0,0,0,0.07)',
   offline: '#8C8C8C',
-  gold: '#8F6B2C',
-  gold2: '#C9921A',
-  bubble: '#DEDEDE',
-  warn: '#C0392B',
-  band: '#D6D6D6',
+  gold: '#A57A2E',
+  gold2: '#E0AE45',
+  goldSoft: 'rgba(165,122,46,0.12)',
+  goldLine: 'rgba(165,122,46,0.35)',
+  onGold: '#1A140A',
+  bubble: '#FFFFFF',
+  warn: '#D2452B',
+  band: '#FFFFFF',
 };
 
 export const FONT = {
@@ -56,3 +68,7 @@ export const FONT = {
   medium: 'ProbaPro-Medium',
   bold: 'ProbaPro-Bold',
 };
+
+/** Общие отступы и скругления — один шаг для всех экранов. */
+export const SP = 20;
+export const R = { sm: 12, md: 18, lg: 24 };

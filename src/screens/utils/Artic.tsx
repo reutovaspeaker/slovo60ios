@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { TimerRing } from '../../components/TimerRing';
 import { useAwake, useCountdown, useSession } from '../../components/hooks';
-import { Card, Screen, T } from '../../components/ui';
+import { Card, Hint, Screen, T } from '../../components/ui';
 import { BASES } from '../../data/bases';
 import { useStore } from '../../store';
 
@@ -46,10 +46,10 @@ export function ArticScreen() {
 
   if (done)
     return (
-      <Screen onSwipeLeft={restart} title="АРТИКУЛЯЦИЯ">
-        <Card style={{ margin: 16 }}>
+      <Screen onSwipeLeft={restart} title="Артикуляция">
+        <Card gold style={{ marginHorizontal: 20 }}>
           <T size={22} style={{ lineHeight: 30 }}>
-            {'Гимнастика завершена. Губы и язык разогреты - можно выступать!\n\nСвайп влево - начать сначала.\nСвайп вправо - выход.'}
+            {'Гимнастика завершена. Губы и язык разогреты — можно выступать!\n\nСвайп влево — начать сначала.'}
           </T>
         </Card>
       </Screen>
@@ -58,25 +58,23 @@ export function ArticScreen() {
   const ex = list[i];
   return (
     <Screen onSwipeLeft={() => go(i + 1)}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 16, gap: 14 }}>
         <TimerRing left={timer.left} total={timer.total} size={84} />
-        <T w="b" size={26} color={c.gold} style={{ flex: 1 }}>
+        <T w="b" size={24} color={c.gold} style={{ flex: 1, lineHeight: 30 }}>
           {ex.name}
         </T>
         <T size={16} color={c.textDim} style={{ alignSelf: 'flex-start' }}>
           {i + 1}/{list.length}
         </T>
       </View>
-      <Card style={{ flex: 1, marginHorizontal: 16, marginBottom: 8 }}>
+      <Card style={{ flex: 1, marginHorizontal: 20, marginBottom: 12 }}>
         <ScrollView>
           <T w="m" size={26} style={{ lineHeight: 36 }}>
             {ex.text}
           </T>
         </ScrollView>
       </Card>
-      <T size={14} color={c.textDim} style={{ textAlign: 'center', paddingBottom: 8 }}>
-        свайп влево — следующее
-      </T>
+      <Hint style={{ marginBottom: 10 }}>свайп влево — следующее</Hint>
     </Screen>
   );
 }

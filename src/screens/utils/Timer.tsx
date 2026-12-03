@@ -77,24 +77,24 @@ export function TimerScreen() {
 
   if (!s.running) {
     return (
-      <Screen title="ТАЙМЕР">
+      <Screen title="Таймер">
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 28 }}>
           <T size={18} color={c.textDim}>
             время выступления
           </T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-            <Btn label="−" size={34} onPress={() => set('timer_sec', settings.timer_sec - 30)} style={{ width: 76 }} />
+            <Btn label="−" size={30} onPress={() => set('timer_sec', settings.timer_sec - 30)} style={{ width: 60, height: 60, borderRadius: 30, paddingVertical: 0, paddingHorizontal: 0 }} />
             <T w="b" size={64} style={{ minWidth: 170, textAlign: 'center', lineHeight: 74 }}>
               {clock(settings.timer_sec)}
             </T>
-            <Btn label="+" size={34} onPress={() => set('timer_sec', settings.timer_sec + 30)} style={{ width: 76 }} />
+            <Btn label="+" size={30} onPress={() => set('timer_sec', settings.timer_sec + 30)} style={{ width: 60, height: 60, borderRadius: 30, paddingVertical: 0, paddingHorizontal: 0 }} />
           </View>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 20 }}>
             {[60, 180, 300, 600, 900].map((v) => (
-              <Btn key={v} label={`${v / 60}`} size={16} kind={v === settings.timer_sec ? 'fill' : 'frame'} onPress={() => set('timer_sec', v)} style={{ paddingHorizontal: 12, paddingVertical: 8 }} />
+              <Btn key={v} label={`${v / 60} мин`} size={15} kind={v === settings.timer_sec ? 'fill' : 'frame'} onPress={() => set('timer_sec', v)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999 }} />
             ))}
           </View>
-          <Btn label="СТАРТ" kind="fill" size={26} onPress={start} style={{ minWidth: 220 }} />
+          <Btn label="СТАРТ" kind="fill" icon="play" size={20} onPress={start} style={{ minWidth: 240 }} />
         </View>
       </Screen>
     );
@@ -106,7 +106,7 @@ export function TimerScreen() {
   const blink = left > 0 && left <= 60 && Math.floor(Date.now() / 500) % 2 === 0;
   const color = over ? c.warn : gold ? c.gold2 : c.text;
   return (
-    <Screen title="ТАЙМЕР">
+    <Screen title="Таймер">
       <Pressable onPress={togglePause} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18 }}>
         <View style={{ opacity: blink ? 0.35 : 1 }}>
           <TimerRing left={Math.max(0, left)} total={s.totalSec} size={280} stroke={12} label={clock(Math.ceil(left))} color={color} fontSize={68} />
@@ -116,7 +116,7 @@ export function TimerScreen() {
         </T>
       </Pressable>
       <View style={{ padding: 18, alignItems: 'center' }}>
-        <Btn label="СТОП" onPress={stop} size={24} style={{ minWidth: 200 }} />
+        <Btn label="СТОП" onPress={stop} size={20} style={{ minWidth: 240 }} />
       </View>
     </Screen>
   );

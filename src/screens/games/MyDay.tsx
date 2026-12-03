@@ -53,20 +53,24 @@ export function MyDayScreen() {
 
   const swipeOk = settings.myday_swipe === 1;
   return (
-    <Screen onSwipeLeft={swipeOk ? nextWord : undefined}>
-      <View style={{ flex: 1, justifyContent: 'space-evenly', alignItems: 'center' }}>
-        <View style={{ position: 'absolute', top: 8, right: 16 }}>
-          <T w="b" size={22} color={c.gold}>
+    <Screen
+      onSwipeLeft={swipeOk ? nextWord : undefined}
+      right={
+        <View style={{ backgroundColor: c.goldSoft, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 }}>
+          <T w="b" size={17} color={c.gold} style={{ lineHeight: 22 }}>
             {n}/{total}
           </T>
         </View>
+      }
+    >
+      <View style={{ flex: 1, justifyContent: 'space-evenly', alignItems: 'center' }}>
         <TimerRing left={timer.left} total={timer.total} size={150} />
         <Band style={{ alignSelf: 'stretch', minHeight: 150 }}>
           <T w="b" size={52} adjustsFontSizeToFit numberOfLines={2} style={{ textAlign: 'center' }}>
             {word}
           </T>
         </Band>
-        <T size={22} color={c.textDim} style={{ textAlign: 'center' }}>
+        <T size={20} color={c.textDim} style={{ textAlign: 'center', lineHeight: 28 }}>
           {swipeOk ? 'Вплети слово\nв рассказ\n<< следующее' : 'Вплети слово\nв рассказ'}
         </T>
       </View>

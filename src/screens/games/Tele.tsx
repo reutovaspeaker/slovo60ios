@@ -7,7 +7,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { BubbleScreen } from '../../components/Bubble';
 import { ResultScreen } from '../../components/Result';
 import { useAwake, useOnBackground, useSession } from '../../components/hooks';
-import { Btn, Card, Screen, T } from '../../components/ui';
+import { Btn, Card, MenuRow, Screen, T } from '../../components/ui';
 import { clock, wordCount } from '../../logic/core';
 import { RULES } from '../../logic/rules';
 import { BASES } from '../../data/bases';
@@ -35,27 +35,13 @@ export function TeleListScreen() {
       />
     );
   return (
-    <Screen title="ТЕЛЕСУФЛЁР">
+    <Screen title="Телесуфлёр" subtitle="Выбери текст для чтения">
       <FlatList
         data={BASES.tele.map((t, i) => ({ t, i }))}
         keyExtractor={(x) => String(x.i)}
-        contentContainerStyle={{ padding: 14, gap: 10 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 28, gap: 10 }}
         renderItem={({ item: { t, i } }) => (
-          <Pressable onPress={() => nav.navigate('TeleCard', { index: i })}>
-            {({ pressed }) => (
-              <Card style={{ opacity: pressed ? 0.7 : 1, paddingVertical: 12 }}>
-                <T w="b" size={19}>
-                  <T w="b" size={19} color={c.gold}>
-                    {i + 1}.{' '}
-                  </T>
-                  {t.title}
-                </T>
-                <T size={15} color={c.textDim}>
-                  {t.genre} · {textWords(i)} слов
-                </T>
-              </Card>
-            )}
-          </Pressable>
+          <MenuRow num={i + 1} title={t.title} sub={`${t.genre} · ${textWords(i)} слов`} onPress={() => nav.navigate('TeleCard', { index: i })} />
         )}
       />
     </Screen>
@@ -71,8 +57,8 @@ export function TeleCardScreen() {
   const minutes = words / settings.tele_wpm;
   return (
     <Screen onSwipeLeft={() => nav.replace('TeleRead', { index })}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-        <T w="b" size={28}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 28, gap: 14 }}>
+        <T w="b" size={30} style={{ lineHeight: 36 }}>
           {t.title}
         </T>
         <T size={17} color={c.gold}>
@@ -87,7 +73,7 @@ export function TeleCardScreen() {
           </T>
         </Card>
         {t.hint ? (
-          <Card>
+          <Card gold>
             <T w="b" size={18} color={c.gold} style={{ marginBottom: 6 }}>
               Настройся
             </T>
@@ -96,7 +82,7 @@ export function TeleCardScreen() {
             </T>
           </Card>
         ) : null}
-        <Btn label="ПУСК" kind="fill" size={26} onPress={() => nav.replace('TeleRead', { index })} />
+        <Btn label="ПУСК" kind="fill" icon="play" size={20} onPress={() => nav.replace('TeleRead', { index })} />
       </ScrollView>
     </Screen>
   );

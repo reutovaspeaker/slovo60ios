@@ -7,7 +7,8 @@ import { BubbleScreen } from '../../components/Bubble';
 import { ResultScreen } from '../../components/Result';
 import { TimerRing } from '../../components/TimerRing';
 import { useAwake, useCountdown, useSession } from '../../components/hooks';
-import { Band, Card, Screen, T } from '../../components/ui';
+import { Band, Card, Hint, Screen, T } from '../../components/ui';
+import { SP } from '../../theme';
 import { Deck, fillTime, paced } from '../../logic/core';
 import { RULES } from '../../logic/rules';
 import type { SettingKey } from '../../logic/settings';
@@ -131,7 +132,7 @@ export function makeAnswerGame(kind: Kind) {
                 {round.main}
               </T>
             </Band>
-            <T size={22} color={c.textDim} style={{ textAlign: 'center' }}>
+            <T size={20} color={c.textDim} style={{ textAlign: 'center', lineHeight: 28 }}>
               {'Говори без пауз\nи не уходи от темы'}
             </T>
           </View>
@@ -141,13 +142,13 @@ export function makeAnswerGame(kind: Kind) {
     const thesis = kind === 'thesis';
     return (
       <Screen onSwipeLeft={swipe}>
-        <View style={{ flex: 1, padding: 16, gap: 14 }}>
+        <View style={{ flex: 1, paddingHorizontal: SP, paddingBottom: 12, gap: 14 }}>
           {!thesis ? (
             <View style={{ alignItems: 'center' }}>
               <TimerRing left={timer.left} total={timer.total} size={110} />
             </View>
           ) : null}
-          <Card style={{ flex: 1 }}>
+          <Card gold style={{ flex: 1 }}>
             <ScrollView>
               <T w={thesis ? 'b' : 'm'} size={thesis ? 30 : 26} style={{ lineHeight: thesis ? 38 : 34 }}>
                 {round.main}
@@ -180,17 +181,15 @@ export function makeAnswerGame(kind: Kind) {
           {round.words ? (
             <View style={{ gap: 8 }}>
               {round.words.map((w, i) => (
-                <Card key={i} style={{ paddingVertical: 8, alignItems: 'center' }}>
-                  <T w="b" size={26}>
+                <Card key={i} style={{ paddingVertical: 10, alignItems: 'center', backgroundColor: c.goldSoft, borderColor: 'transparent' }}>
+                  <T w="b" size={24} color={c.gold}>
                     {w}
                   </T>
                 </Card>
               ))}
             </View>
           ) : null}
-          <T size={14} color={c.textDim} style={{ textAlign: 'center' }}>
-            {'свайп влево — другой вопрос · свайп вправо — выход'}
-          </T>
+          <Hint>свайп влево — другой вопрос</Hint>
         </View>
       </Screen>
     );

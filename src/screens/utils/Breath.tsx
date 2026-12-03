@@ -54,21 +54,21 @@ export function BreathScreen() {
   const d = running ? min + (max - min) * st.progress : min + (max - min) * 0.4;
 
   return (
-    <Screen title="ДЫХАНИЕ">
-      <T size={17} color={c.gold} style={{ textAlign: 'center', marginTop: -8 }}>
+    <Screen title="Дыхание">
+      <T w="m" size={16} color={c.gold} style={{ paddingHorizontal: 20, marginTop: -12 }}>
         {BREATH_MODES[mode].name}
       </T>
       <Pressable onPress={running ? stop : start} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: max, height: max, alignItems: 'center', justifyContent: 'center' }}>
           <View
-            style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: c.dark ? '#5A4826' : '#D9C49A', borderWidth: 4, borderColor: c.gold, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: c.goldSoft, borderWidth: 2, borderColor: c.gold, alignItems: 'center', justifyContent: 'center' }}
           >
             <T w="b" size={56} style={{ lineHeight: 64 }}>
               {running ? String(st.left) : '▶'}
             </T>
           </View>
         </View>
-        <T w="b" size={40} style={{ marginTop: 20 }}>
+        <T w="b" size={30} style={{ marginTop: 24, lineHeight: 36 }}>
           {running ? BREATH_PHASE[st.phase] : 'ТАП — НАЧАТЬ'}
         </T>
         <T size={17} color={c.textDim}>
@@ -76,7 +76,7 @@ export function BreathScreen() {
         </T>
       </Pressable>
       {!running ? (
-        <View style={{ flexDirection: 'row', gap: 8, padding: 14 }}>
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingBottom: 16 }}>
           {BREATH_MODES.map((m, i) => (
             <Btn
               key={i}
@@ -84,7 +84,7 @@ export function BreathScreen() {
               size={15}
               kind={i === mode ? 'fill' : 'frame'}
               onPress={() => set('breath_mode', i)}
-              style={{ flex: 1, paddingHorizontal: 4 }}
+              style={{ flex: 1, paddingHorizontal: 4, borderRadius: 999 }}
             />
           ))}
         </View>

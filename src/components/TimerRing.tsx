@@ -7,7 +7,7 @@ import { T } from './ui';
 
 /** Кольцо таймера: дорожка и золотая дуга оставшегося времени, число в центре. */
 export function TimerRing({
-  left, total, size = 150, label, color, fontSize, stroke = 8,
+  left, total, size = 150, label, color, fontSize, stroke = 6,
 }: {
   left: number;
   total: number;
@@ -20,9 +20,9 @@ export function TimerRing({
   const c = useColors();
   const r = (size - stroke) / 2;
   const len = 2 * Math.PI * r;
-  const frac = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
   const warn = left <= 10 && total > 10;
-  return (
+  const frac = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
+    return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={c.track} strokeWidth={stroke} fill="none" />
@@ -30,7 +30,7 @@ export function TimerRing({
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={c.gold}
+          stroke={warn ? c.warn : c.gold}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${len} ${len}`}
