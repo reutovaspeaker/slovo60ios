@@ -1,0 +1,30 @@
+{
+ "name": "СЛОВО60",
+ "short_name": "СЛОВО60",
+ "description": "Речевые тренажёры СЛОВО60",
+ "lang": "ru",
+ "start_url": "/slovo60ios/",
+ "scope": "/slovo60ios/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#101010",
+ "theme_color": "#101010",
+ "icons": [
+  {
+   "src": "/slovo60ios/pwa-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/slovo60ios/pwa-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/slovo60ios/pwa-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
