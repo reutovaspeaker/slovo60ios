@@ -149,8 +149,8 @@ export function makeAnswerGame(kind: Kind) {
     }
 
     const side = round.card !== undefined;
-    const ring = Math.round((side ? 112 : 132) * L.k);
-    const qSize = Math.round((kind === 'thesis' ? 30 : 27) * Math.min(L.k, 1.12));
+    const ring = Math.round((side ? 128 : 150) * L.k);
+    const qSize = Math.round((kind === 'thesis' ? 32 : 30) * Math.min(L.k, 1.12));
     return (
       <Screen onSwipeLeft={another} label={title}>
         <View style={{ flex: 1, paddingHorizontal: SP, paddingBottom: 10, gap: 14 }}>
@@ -159,7 +159,7 @@ export function makeAnswerGame(kind: Kind) {
             {side ? (
               <View style={{ flex: 1, alignSelf: 'stretch', backgroundColor: kind === 'thesis' ? c.goldSoft : c.card2, borderRadius: R.lg, padding: 16, justifyContent: 'center' }}>
                 <Caps color={c.gold}>{(round.cardLabel ?? '').replace(/:$/, '')}</Caps>
-                <T w="b" size={kind === 'thesis' ? 38 : 26} adjustsFontSizeToFit numberOfLines={2} style={{ lineHeight: kind === 'thesis' ? 44 : 31, marginTop: 4 }}>
+                <T w="b" size={kind === 'thesis' ? 40 : (round.card ?? '').length > 14 ? 22 : 28} adjustsFontSizeToFit numberOfLines={3} style={{ lineHeight: kind === 'thesis' ? 46 : 32, marginTop: 4 }}>
                   {round.card}
                 </T>
               </View>

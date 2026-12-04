@@ -41,6 +41,7 @@ export function TimerRing({
   const tIn = r - sw / 2 - size * 0.035;
   const tOut = tIn - size * 0.022;
   const capH = 0.7 * fs; // высота цифр ProbaPro
+  const capFs = Math.round(Math.min(14, Math.max(10, size * 0.055)));
   const capY = caption ? cx + capH / 2 - fs * 0.1 : cx + capH / 2;
 
   return (
@@ -97,10 +98,10 @@ export function TimerRing({
         {caption ? (
           <SvgText
             x={cx}
-            y={capY + fs * 0.42 + size * 0.03}
+            y={capY + capFs + size * 0.06}
             textAnchor="middle"
             fontFamily={FONT.medium}
-            fontSize={Math.max(10, size * 0.065)}
+            fontSize={capFs}
             letterSpacing={1.5}
             fill={c.textDim}
           >
