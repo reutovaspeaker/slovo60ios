@@ -4,12 +4,14 @@ import { Platform, useColorScheme } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 import { DEFAULT_SETTINGS, Settings, SettingKey, clampSetting } from './logic/settings';
-import { JournalEntry, addEntry } from './logic/stats';
+import { JournalEntry, MIN_SEC, addEntry } from './logic/stats';
+import { numberJournal } from './logic/cloud';
 import type { TrainerKey } from './logic/catalog';
 import { DARK, LIGHT, Palette } from './theme';
 
 const K_SETTINGS = 'slovo60.settings.v1';
 const K_JOURNAL = 'slovo60.journal.v1';
+const K_SEQ = 'slovo60.seq.v1'; // следующий номер записи журнала (для отправки в кабинет)
 
 interface Store {
   ready: boolean;
@@ -32,12 +34,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const loaded = useRef(false);
+  const nextSeq = useRef(1);
   const scheme = useColorScheme();
 
   useEffect(() => {
     (async () => {
       try {
-        const [s, j] = await AsyncStorage.multiGet([K_SETTINGS, K_JOURNAL]);
+        const [s, j, q] = await AsyncStorage.multiGet([K_SETTINGS, K_JOURNAL, K_SEQ]);
         if (s[1]) {
           const saved = JSON.parse(s[1]) as Partial<Settings>;
           const merged = { ...DEFAULT_SETTINGS };
@@ -46,7 +49,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           }
           setSettings(merged);
         }
-        if (j[1]) setJournal(JSON.parse(j[1]));
+        // у записей, сделанных до связи с кабинетом, номеров нет — выдаём по порядку
+        const numbered = numberJournal(j[1] ? JSON.parse(j[1]) : [], Number(q[1]) || 1);
+        nextSeq.current = numbered.nextSeq;
+        setJournal(numbered.journal);
+        AsyncStorage.setItem(K_SEQ, String(numbered.nextSeq)).catch(() => {});
       } catch {
         // повреждённые данные — начинаем с настроек по умолчанию
       }
@@ -68,7 +75,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const resetSettings = useCallback(() => setSettings(DEFAULT_SETTINGS), []);
 
   const log = useCallback((tr: TrainerKey, sec: number, score: number, done: boolean) => {
-    setJournal((j) => addEntry(j, { tr, sec: Math.round(sec), score, done, ts: Math.floor(Date.now() / 1000) }));
+    const rounded = Math.round(sec);
+    if (rounded < MIN_SEC) return;
+    const seq = nextSeq.current++;
+    AsyncStorage.setItem(K_SEQ, String(nextSeq.current)).catch(() => {});
+    setJournal((j) => addEntry(j, { tr, sec: rounded, score, done, ts: Math.floor(Date.now() / 1000), seq }));
   }, []);
   const clearJournal = useCallback(() => setJournal([]), []);
 

@@ -8,6 +8,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StoreProvider, useStore } from './src/store';
+import { CloudProvider } from './src/cloud';
+import { CloudScreen } from './src/screens/Cloud';
 import { HomeScreen, RecordsScreen, SettingsScreen, TrainersScreen, UtilsScreen } from './src/screens/Menus';
 import { AbbrScreen, Slovo60Screen, SvyazScreen } from './src/screens/games/TapGame';
 import { EmoScreen, PodvohScreen, PorozhScreen, RoleScreen, ThesisScreen, VoprosScreen } from './src/screens/games/AnswerGame';
@@ -29,6 +31,7 @@ const SCREENS: Record<string, React.ComponentType<any>> = {
   Utils: UtilsScreen,
   Records: RecordsScreen,
   Settings: SettingsScreen,
+  Cloud: CloudScreen,
   Slovo60: Slovo60Screen,
   Abbr: AbbrScreen,
   Porozh: PorozhScreen,
@@ -78,7 +81,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StoreProvider>
-        <Root />
+        <CloudProvider>
+          <Root />
+        </CloudProvider>
       </StoreProvider>
     </SafeAreaProvider>
   );

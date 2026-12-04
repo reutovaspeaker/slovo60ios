@@ -8,6 +8,7 @@ export interface JournalEntry {
   score: number;
   done: boolean;
   ts: number; // unix, секунды
+  seq?: number; // номер записи для отправки в кабинет «Тебе слово» (растёт, не повторяется)
 }
 
 export interface TrainerStats {
