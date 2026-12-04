@@ -4,43 +4,54 @@ import { useNavigation } from '@react-navigation/native';
 
 import { useColors } from '../store';
 import { BubbleScreen } from './Bubble';
-import { Btn, T } from './ui';
+import { Btn, Caps, Chip, T, useLayout } from './ui';
 
 /**
  * Итог раунда: Оля в облачке говорит «РЕЗУЛЬТАТ: N» или «ВРЕМЯ!».
- * OK — в меню; ЕЩЁ / свайп влево — новый раунд.
+ * В МЕНЮ — назад; ЕЩЁ РАЗ / свайп влево — новый раунд.
+ * record — показать золотой чип «Новый рекорд».
  */
 export function ResultScreen({
-  title, value, sub, onAgain,
+  title, value, sub, onAgain, record, label,
 }: {
   title: string;
   value?: string | number;
   sub?: string;
   onAgain: () => void;
+  record?: boolean;
+  label?: string;
 }) {
   const c = useColors();
+  const { k } = useLayout();
   const nav = useNavigation();
   const back = () => nav.canGoBack() && nav.goBack();
+  const big = Math.round(120 * k);
   return (
     <BubbleScreen
       who="olya"
-      onOk={back}
-      okLabel="В МЕНЮ"
-      okKind="frame"
+      label={label}
+      onOk={onAgain}
+      okLabel="ЕЩЁ РАЗ"
+      okKind="fill"
       onBack={back}
-      extra={<Btn label="ЕЩЁ РАЗ" onPress={onAgain} kind="fill" size={20} style={{ minWidth: 150 }} />}
+      extra={<Btn label="В МЕНЮ" onPress={back} kind="frame" size={18} />}
     >
-      <View style={{ alignItems: 'center', paddingVertical: 12 }}>
-        <T w="b" size={value !== undefined ? 16 : 36} color={value !== undefined ? c.textDim : c.gold} style={{ letterSpacing: value !== undefined ? 1.5 : 0.5, lineHeight: value !== undefined ? 20 : 44 }}>
-          {title}
-        </T>
+      <View style={{ alignItems: 'center', gap: 6 }}>
         {value !== undefined ? (
-          <T w="b" size={96} color={c.gold} style={{ lineHeight: 108, marginTop: 4 }}>
-            {String(value)}
+          <>
+            <Caps size={13} style={{ textAlign: 'center' }}>{title.replace(/:$/, '')}</Caps>
+            <T w="b" size={big} color={c.gold} style={{ lineHeight: Math.round(big * 1.08), letterSpacing: -2 }}>
+              {String(value)}
+            </T>
+          </>
+        ) : (
+          <T w="b" size={Math.round(44 * k)} color={c.gold} style={{ lineHeight: Math.round(52 * k), textAlign: 'center' }}>
+            {title}
           </T>
-        ) : null}
+        )}
+        {record ? <Chip icon="star" label="Новый рекорд!" strong style={{ marginTop: 6 }} /> : null}
         {sub ? (
-          <T size={21} style={{ textAlign: 'center', marginTop: 10, lineHeight: 29 }}>
+          <T size={20} style={{ textAlign: 'center', marginTop: 10, lineHeight: 28 }}>
             {sub}
           </T>
         ) : null}

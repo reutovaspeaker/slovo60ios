@@ -19,6 +19,8 @@ export interface Palette {
   bubble: string; // облачко-реплика на экранах правил и итогов
   warn: string; // последние секунды
   band: string; // полоса со словом
+  glow: string; // золотое свечение за таймером и кнопкой
+  raised: string; // поверхность над карточкой (активная кнопка, чип)
 }
 
 export const DARK: Palette = {
@@ -40,6 +42,8 @@ export const DARK: Palette = {
   bubble: '#1B1A17',
   warn: '#FF6A4D',
   band: '#17171A',
+  glow: 'rgba(240,198,110,0.22)',
+  raised: '#2C2C31',
 };
 
 export const LIGHT: Palette = {
@@ -61,6 +65,8 @@ export const LIGHT: Palette = {
   bubble: '#FFFFFF',
   warn: '#D2452B',
   band: '#FFFFFF',
+  glow: 'rgba(224,174,69,0.20)',
+  raised: '#E7E2D8',
 };
 
 export const FONT = {
@@ -71,4 +77,4 @@ export const FONT = {
 
 /** Общие отступы и скругления — один шаг для всех экранов. */
 export const SP = 20;
-export const R = { sm: 12, md: 18, lg: 24 };
+export const R = { sm: 12, md: 18, lg: 24, xl: 32 };

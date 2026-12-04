@@ -4,7 +4,8 @@ import { Pressable, View } from 'react-native';
 
 import { BubbleScreen } from '../../components/Bubble';
 import { useAwake, useSession } from '../../components/hooks';
-import { Card, Hint, Screen, T } from '../../components/ui';
+import { Band, Btn, Caps, Card, Chip, Screen, T, useLayout } from '../../components/ui';
+import { SP } from '../../theme';
 import { Deck } from '../../logic/core';
 import { RULES } from '../../logic/rules';
 import { BASES } from '../../data/bases';
@@ -12,6 +13,7 @@ import { useStore } from '../../store';
 
 export function TwisterScreen() {
   const { colors: c, tick } = useStore();
+  const L = useLayout();
   const [phase, setPhase] = useState<'intro' | 'play'>('intro');
   const [text, setText] = useState('');
   const [n, setN] = useState(0);
@@ -37,15 +39,21 @@ export function TwisterScreen() {
 
   if (phase === 'intro') return <BubbleScreen text={RULES.twist} onOk={start} />;
 
+  const size = Math.round(30 * Math.min(L.k, 1.12));
   return (
-    <Screen onSwipeLeft={next} title="Скороговорки">
-      <Pressable onPress={next} style={{ flex: 1, paddingHorizontal: 20, paddingBottom: 20, justifyContent: 'center' }}>
-        <Card gold style={{ minHeight: 260, justifyContent: 'center', padding: 24 }}>
-          <T w="m" size={30} style={{ lineHeight: 40, textAlign: 'center' }}>
+    <Screen onSwipeLeft={next} label="Скороговорки" right={<Chip label={`${n}`} icon="check" />}>
+      <Pressable onPress={next} style={{ flex: 1, paddingHorizontal: SP, paddingBottom: 12, gap: 14 }}>
+        <Band style={{ flex: 1 }}>
+          <Caps color={c.gold} style={{ marginBottom: 16 }}>{`скороговорка ${n + 1}`}</Caps>
+          <T w="m" size={size} style={{ lineHeight: Math.round(size * 1.35), textAlign: 'center' }}>
             {text}
           </T>
+        </Band>
+        <Card style={{ paddingVertical: 16, gap: 4, alignItems: 'center' }}>
+          <T w="m" size={16} style={{ textAlign: 'center' }}>Сначала медленно и чётко, потом быстрее</T>
+          <T size={14} color={c.textDim} style={{ textAlign: 'center' }}>{`прочитано: ${n}`}</T>
         </Card>
-        <Hint style={{ marginTop: 20 }}>{`прочитано: ${n} · тап — следующая`}</Hint>
+        <Btn label="Следующая" iconRight="arrow" size={16} kind="fill" onPress={next} />
       </Pressable>
     </Screen>
   );

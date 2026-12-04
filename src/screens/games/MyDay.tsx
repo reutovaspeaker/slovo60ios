@@ -6,7 +6,8 @@ import { BubbleScreen } from '../../components/Bubble';
 import { ResultScreen } from '../../components/Result';
 import { TimerRing } from '../../components/TimerRing';
 import { useAwake, useCountdown, useSession } from '../../components/hooks';
-import { Band, Screen, T, fitSize } from '../../components/ui';
+import { Band, Btn, Caps, Card, Chip, Screen, T, fitSize, useLayout } from '../../components/ui';
+import { SP } from '../../theme';
 import { Deck } from '../../logic/core';
 import { RULES } from '../../logic/rules';
 import { upper, wordsFor } from '../../data/bases';
@@ -14,6 +15,7 @@ import { useStore } from '../../store';
 
 export function MyDayScreen() {
   const { settings, colors: c, tick } = useStore();
+  const L = useLayout();
   const [phase, setPhase] = useState<'intro' | 'play' | 'result'>('intro');
   const [word, setWord] = useState('');
   const [n, setN] = useState(0);
@@ -49,30 +51,35 @@ export function MyDayScreen() {
 
   if (phase === 'intro') return <BubbleScreen text={RULES.myday} onOk={start} />;
   if (phase === 'result')
-    return <ResultScreen title="ВРЕМЯ!" sub={`${total} слов в рассказе.\nОтличная история!`} onAgain={start} />;
+    return <ResultScreen label="Мой день" title="ВРЕМЯ!" sub={`${total} слов в рассказе.\nОтличная история!`} onAgain={start} />;
 
   const swipeOk = settings.myday_swipe === 1;
+  const ring = Math.round(Math.min(L.w * 0.56, L.h * 0.25));
   return (
-    <Screen
-      onSwipeLeft={swipeOk ? nextWord : undefined}
-      right={
-        <View style={{ backgroundColor: c.goldSoft, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 }}>
-          <T w="b" size={17} color={c.gold} style={{ lineHeight: 22 }}>
-            {n}/{total}
-          </T>
+    <Screen onSwipeLeft={swipeOk ? nextWord : undefined} label="Мой день" right={<Chip label={`${n} / ${total}`} />}>
+      <View style={{ flex: 1, paddingHorizontal: SP, paddingBottom: 12 }}>
+        {/* прогресс по словам */}
+        <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
+          {Array.from({ length: total }, (_, i) => (
+            <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < n ? c.gold : c.track }} />
+          ))}
         </View>
-      }
-    >
-      <View style={{ flex: 1, justifyContent: 'space-evenly', alignItems: 'center' }}>
-        <TimerRing left={timer.left} total={timer.total} size={150} />
-        <Band style={{ alignSelf: 'stretch', minHeight: 150 }}>
-          <T w="b" size={fitSize(word, 52, 2)} adjustsFontSizeToFit numberOfLines={2} style={{ textAlign: 'center' }}>
+        <View style={{ alignItems: 'center', paddingVertical: L.compact ? 8 : 18 }}>
+          <TimerRing left={timer.left} total={timer.total} size={ring} caption="на слово" />
+        </View>
+        <Band style={{ flex: 1, minHeight: 150, marginBottom: 14 }}>
+          <Caps color={c.gold} style={{ marginBottom: 10 }}>{`слово ${n}`}</Caps>
+          <T w="b" size={fitSize(word, 54, 2)} adjustsFontSizeToFit numberOfLines={2} style={{ textAlign: 'center' }}>
             {word}
           </T>
         </Band>
-        <T size={20} color={c.textDim} style={{ textAlign: 'center', lineHeight: 28 }}>
-          {swipeOk ? 'Вплети слово\nв рассказ\n<< следующее' : 'Вплети слово\nв рассказ'}
-        </T>
+        {swipeOk ? (
+          <Btn label="Следующее слово" iconRight="arrow" size={16} onPress={nextWord} />
+        ) : (
+          <Card style={{ alignItems: 'center', paddingVertical: 18 }}>
+            <T w="m" size={18} style={{ textAlign: 'center' }}>Вплети слово в рассказ</T>
+          </Card>
+        )}
       </View>
     </Screen>
   );

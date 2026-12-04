@@ -6,7 +6,8 @@ import { BubbleScreen } from '../../components/Bubble';
 import { ResultScreen } from '../../components/Result';
 import { TimerRing } from '../../components/TimerRing';
 import { useAwake, useCountdown, useSession } from '../../components/hooks';
-import { Band, Hint, PlusButton, Screen, T, fitSize } from '../../components/ui';
+import { Band, Caps, Chip, Hint, PlusButton, Screen, T, fitSize, useLayout } from '../../components/ui';
+import { R, SP } from '../../theme';
 import { Deck, abbrLetters, fillTime, paced } from '../../logic/core';
 import { aggregate } from '../../logic/stats';
 import { RULES } from '../../logic/rules';
@@ -15,9 +16,12 @@ import { useStore } from '../../store';
 
 type Kind = 'slovo60' | 'abbr' | 'svyaz';
 
+const TITLE: Record<Kind, string> = { slovo60: 'СЛОВО60', abbr: 'Аббревиатуры', svyaz: 'Как связаны?' };
+
 export function makeTapGame(kind: Kind) {
   return function TapGameScreen() {
     const { settings, colors: c, tick, journal } = useStore();
+    const L = useLayout();
     const [phase, setPhase] = useState<'intro' | 'play' | 'result'>('intro');
     const [score, setScore] = useState(0);
     const [content, setContent] = useState<string[]>([]);
@@ -74,53 +78,68 @@ export function makeTapGame(kind: Kind) {
       if (kind !== 'slovo60') setContent((p) => nextContent(p));
     };
 
+    const title = TITLE[kind];
     if (phase === 'intro') return <BubbleScreen text={fillTime(RULES[kind], seconds)} onOk={start} />;
 
     if (phase === 'result') {
       const record = score > 0 && score > prevBest;
       return (
         <ResultScreen
-          title="РЕЗУЛЬТАТ:"
+          label={title}
+          title="РЕЗУЛЬТАТ"
           value={score}
-          sub={record ? 'Новый рекорд!' : prevBest > 0 ? `Рекорд: ${prevBest}` : undefined}
+          record={record}
+          sub={!record && prevBest > 0 ? `Рекорд: ${prevBest}` : undefined}
           onAgain={start}
         />
       );
     }
 
+    const ring = Math.round(Math.min(L.w * 0.6, L.h * 0.27));
+    const plus = Math.round(84 * L.k);
     return (
-      <Screen>
-        <Pressable onPress={onTap} style={{ flex: 1, justifyContent: 'space-evenly', alignItems: 'center' }}>
-          <TimerRing left={timer.left} total={timer.total} size={170} />
-          <Band style={{ alignSelf: 'stretch', minHeight: 150 }}>
+      <Screen label={title} right={prevBest > 0 ? <Chip icon="star" label={String(prevBest)} /> : undefined}>
+        <Pressable onPress={onTap} style={{ flex: 1, paddingHorizontal: SP, paddingBottom: 8 }}>
+          <View style={{ alignItems: 'center', paddingVertical: L.compact ? 4 : 14 }}>
+            <TimerRing left={timer.left} total={timer.total} size={ring} caption="секунд" />
+          </View>
+          <Band style={{ flex: 1, minHeight: 150, marginVertical: L.compact ? 8 : 14 }}>
             {kind === 'abbr' ? (
-              <View style={{ flexDirection: 'row', gap: 16 }}>
+              <View style={{ flexDirection: 'row', gap: 14 }}>
                 {content.map((ch, i) => (
                   <View
                     key={i}
-                    style={{ width: 84, height: 96, borderWidth: 1, borderColor: c.goldLine, borderRadius: 18, backgroundColor: c.tile, alignItems: 'center', justifyContent: 'center' }}
+                    style={{ width: Math.round(84 * L.k), aspectRatio: 0.86, borderRadius: 20, backgroundColor: c.card2, alignItems: 'center', justifyContent: 'center' }}
                   >
-                    <T w="b" size={60} style={{ lineHeight: 70 }}>
+                    <T w="b" size={Math.round(60 * L.k)} style={{ lineHeight: Math.round(70 * L.k) }}>
                       {ch}
                     </T>
                   </View>
                 ))}
               </View>
             ) : (
-              content.map((w, i) => (
-                <T key={i} w="b" size={fitSize(w, content.length > 1 ? 40 : 52)} adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>
-                  {w}
-                </T>
-              ))
+              <View style={{ alignItems: 'center', gap: content.length > 1 ? 4 : 0 }}>
+                {content.map((w, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 ? <T w="b" size={22} color={c.gold} style={{ lineHeight: 26 }}>+</T> : null}
+                    <T w="b" size={fitSize(w, content.length > 1 ? 42 : 54)} adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>
+                      {w}
+                    </T>
+                  </React.Fragment>
+                ))}
+              </View>
             )}
           </Band>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 28 }}>
-            <T w="b" size={64} style={{ lineHeight: 74, minWidth: 80, textAlign: 'right' }}>
-              {score}
-            </T>
-            <PlusButton onPress={onTap} size={76} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: c.card, borderRadius: R.xl, borderWidth: 1, borderColor: c.line, paddingLeft: 24, paddingRight: 14, paddingVertical: 14 }}>
+            <View>
+              <Caps>счёт</Caps>
+              <T w="b" size={Math.round(64 * L.k)} style={{ lineHeight: Math.round(72 * L.k), letterSpacing: -1 }}>
+                {score}
+              </T>
+            </View>
+            <PlusButton onPress={onTap} size={plus} />
           </View>
-          <Hint>{kind === 'slovo60' ? 'назвал слово — тапни' : kind === 'abbr' ? 'расшифровал — тапни' : 'связал — тапни'}</Hint>
+          <Hint style={{ marginTop: 4 }}>{kind === 'slovo60' ? 'назвал слово — тапни в любом месте' : kind === 'abbr' ? 'расшифровал — тапни' : 'связал — тапни'}</Hint>
         </Pressable>
       </Screen>
     );

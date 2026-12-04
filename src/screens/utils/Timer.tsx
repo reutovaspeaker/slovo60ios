@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { TimerRing } from '../../components/TimerRing';
 import { useAwake } from '../../components/hooks';
-import { Btn, Screen, T } from '../../components/ui';
+import { Btn, Screen, T, useLayout } from '../../components/ui';
 import { clock } from '../../logic/core';
 import { useStore } from '../../store';
 
@@ -60,6 +60,7 @@ export function useSpeechTimer() {
 
 export function TimerScreen() {
   const { settings, set, colors: c, log } = useStore();
+  const L = useLayout();
   const s = useSpeechTimer();
   useAwake(s.running && !s.paused);
 
@@ -75,26 +76,44 @@ export function TimerScreen() {
     else setState({ paused: true, pauseAt: Date.now() });
   };
 
+  const ring = Math.round(Math.min(L.w * 0.82, L.h * 0.42));
+  const round = (label: string, onPress: () => void, minus: boolean) => (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 28, backgroundColor: c.card2, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+    >
+      <View style={{ width: 18, height: 2.5, borderRadius: 2, backgroundColor: c.text }} />
+      {!minus ? <View style={{ position: 'absolute', width: 2.5, height: 18, borderRadius: 2, backgroundColor: c.text }} /> : null}
+    </Pressable>
+  );
+
   if (!s.running) {
+    const total = settings.timer_sec;
     return (
-      <Screen title="Таймер">
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 28 }}>
-          <T size={18} color={c.textDim}>
-            время выступления
-          </T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-            <Btn label="−" size={30} onPress={() => set('timer_sec', settings.timer_sec - 30)} style={{ width: 60, height: 60, borderRadius: 30, paddingVertical: 0, paddingHorizontal: 0 }} />
-            <T w="b" size={64} style={{ minWidth: 170, textAlign: 'center', lineHeight: 74 }}>
-              {clock(settings.timer_sec)}
-            </T>
-            <Btn label="+" size={30} onPress={() => set('timer_sec', settings.timer_sec + 30)} style={{ width: 60, height: 60, borderRadius: 30, paddingVertical: 0, paddingHorizontal: 0 }} />
+      <Screen title="Таймер" subtitle="Время выступления">
+        <View style={{ flex: 1, paddingHorizontal: 20, paddingBottom: 14 }}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <TimerRing left={total} total={total} size={ring} label={clock(total)} caption="длительность" />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 18 }}>
+              {round('Меньше на 30 секунд', () => set('timer_sec', total - 30), true)}
+              <T size={15} color={c.textDim} style={{ width: 90, textAlign: 'center' }}>шаг 30 с</T>
+              {round('Больше на 30 секунд', () => set('timer_sec', total + 30), false)}
+            </View>
           </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 20 }}>
+          <View style={{ flexDirection: 'row', backgroundColor: c.card, borderRadius: 18, padding: 4, borderWidth: 1, borderColor: c.line, marginBottom: 12 }}>
             {[60, 180, 300, 600, 900].map((v) => (
-              <Btn key={v} label={`${v / 60} мин`} size={15} kind={v === settings.timer_sec ? 'fill' : 'frame'} onPress={() => set('timer_sec', v)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999 }} />
+              <Pressable
+                key={v}
+                onPress={() => set('timer_sec', v)}
+                style={{ flex: 1, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: v === total ? c.gold : 'transparent' }}
+              >
+                <T w="b" size={15} color={v === total ? c.onGold : c.textDim}>{`${v / 60} мин`}</T>
+              </Pressable>
             ))}
           </View>
-          <Btn label="СТАРТ" kind="fill" icon="play" size={20} onPress={start} style={{ minWidth: 240 }} />
+          <Btn label="СТАРТ" kind="fill" icon="play" size={19} onPress={start} />
         </View>
       </Screen>
     );
@@ -106,17 +125,27 @@ export function TimerScreen() {
   const blink = left > 0 && left <= 60 && Math.floor(Date.now() / 500) % 2 === 0;
   const color = over ? c.warn : gold ? c.gold2 : c.text;
   return (
-    <Screen title="Таймер">
-      <Pressable onPress={togglePause} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18 }}>
-        <View style={{ opacity: blink ? 0.35 : 1 }}>
-          <TimerRing left={Math.max(0, left)} total={s.totalSec} size={280} stroke={12} label={clock(Math.ceil(left))} color={color} fontSize={68} />
+    <Screen title="Таймер" subtitle={s.paused ? 'Пауза' : over ? 'Время вышло!' : 'Идёт выступление'}>
+      <View style={{ flex: 1, paddingHorizontal: 20, paddingBottom: 14 }}>
+        <Pressable onPress={togglePause} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ opacity: blink || s.paused ? 0.4 : 1 }}>
+            <TimerRing
+              left={Math.max(0, left)}
+              total={s.totalSec}
+              size={ring}
+              label={clock(Math.ceil(left))}
+              color={color}
+              caption={over ? 'перебор' : 'осталось'}
+            />
+          </View>
+          <T size={16} color={c.textDim} style={{ marginTop: 18 }}>
+            {s.paused ? 'тап — продолжить' : 'тап — пауза'}
+          </T>
+        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Btn label={s.paused ? 'Дальше' : 'Пауза'} icon={s.paused ? 'play' : 'pause'} size={17} onPress={togglePause} style={{ flex: 1 }} kind={s.paused ? 'fill' : 'frame'} />
+          <Btn label="Стоп" size={17} onPress={stop} style={{ flex: 1 }} color={c.warn} />
         </View>
-        <T size={18} color={c.textDim}>
-          {s.paused ? 'ПАУЗА · тап — дальше' : over ? 'ВРЕМЯ ВЫШЛО!' : 'тап — пауза'}
-        </T>
-      </Pressable>
-      <View style={{ padding: 18, alignItems: 'center' }}>
-        <Btn label="СТОП" onPress={stop} size={20} style={{ minWidth: 240 }} />
       </View>
     </Screen>
   );

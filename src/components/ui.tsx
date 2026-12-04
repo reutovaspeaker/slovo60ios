@@ -1,13 +1,29 @@
 import React, { useMemo, useRef } from 'react';
 import {
   Dimensions, Platform, Pressable, PanResponder, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useColors } from '../store';
 import { FONT, R, SP } from '../theme';
+
+/** Самая широкая колонка контента: на планшете и в браузере компьютера экран не растягивается. */
+export const MAX_W = 560;
+
+/**
+ * Размеры экрана для вёрстки «по росту»: элементы растут вместе с телефоном,
+ * чтобы на больших iPhone не оставалось пустоты.
+ * k — масштаб относительно iPhone 14/15 (393×852), compact — низкий экран (SE, мини).
+ */
+export function useLayout() {
+  const { width, height } = useWindowDimensions();
+  const w = Math.min(width, MAX_W);
+  const k = Math.max(0.82, Math.min(1.25, Math.min(w / 393, height / 852)));
+  return { w, h: height, k, compact: height < 720 };
+}
 
 /** Текст шрифтом ProbaPro. weight: r — обычный, m — средний, b — жирный. */
 export function T({
@@ -23,10 +39,21 @@ export function T({
   );
 }
 
+/** Маленькая надпись капсом с разрядкой — подписи, метки, заголовки групп. */
+export function Caps({ children, color, size = 12, style }: { children: React.ReactNode; color?: string; size?: number; style?: StyleProp<TextStyle> }) {
+  const c = useColors();
+  return (
+    <T w="b" size={size} color={color ?? c.textDim} style={[{ letterSpacing: size * 0.14, textTransform: 'uppercase', lineHeight: Math.round(size * 1.4) }, style]}>
+      {children}
+    </T>
+  );
+}
+
 // ---------- иконки (линейные, 24×24) ----------
 
 export type IconName =
-  | 'back' | 'chevron' | 'mic' | 'wind' | 'trophy' | 'sliders' | 'play' | 'flame' | 'clock' | 'smile' | 'book' | 'bell';
+  | 'back' | 'chevron' | 'mic' | 'wind' | 'trophy' | 'sliders' | 'play' | 'flame' | 'clock' | 'smile' | 'book' | 'bell'
+  | 'arrow' | 'refresh' | 'home' | 'check' | 'pause' | 'grid' | 'star';
 
 export function Icon({ name, size = 22, color, stroke = 2 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
   const c = useColors();
@@ -36,6 +63,20 @@ export function Icon({ name, size = 22, color, stroke = 2 }: { name: IconName; s
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {name === 'back' && <Path d="M15 18l-6-6 6-6" {...p} />}
       {name === 'chevron' && <Path d="M9 18l6-6-6-6" {...p} />}
+      {name === 'arrow' && <Path d="M5 12h14M13 6l6 6-6 6" {...p} />}
+      {name === 'refresh' && <Path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" {...p} />}
+      {name === 'home' && <Path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1v-9z" {...p} />}
+      {name === 'check' && <Path d="M5 12.5l4.5 4.5L19 7.5" {...p} />}
+      {name === 'pause' && <Path d="M9 5v14M15 5v14" {...p} />}
+      {name === 'grid' && (
+        <>
+          <Rect x={4} y={4} width={6.5} height={6.5} rx={1.8} {...p} />
+          <Rect x={13.5} y={4} width={6.5} height={6.5} rx={1.8} {...p} />
+          <Rect x={4} y={13.5} width={6.5} height={6.5} rx={1.8} {...p} />
+          <Rect x={13.5} y={13.5} width={6.5} height={6.5} rx={1.8} {...p} />
+        </>
+      )}
+      {name === 'star' && <Path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" {...p} />}
       {name === 'mic' && (
         <>
           <Rect x={9} y={3} width={6} height={11} rx={3} {...p} />
@@ -79,26 +120,69 @@ export function Icon({ name, size = 22, color, stroke = 2 }: { name: IconName; s
 export function IconBadge({ name, size = 44 }: { name: IconName; size?: number }) {
   const c = useColors();
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: c.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: c.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={name} size={size * 0.5} color={c.gold} />
     </View>
   );
 }
 
-/** Отступ сверху: в браузере iPhone верхний край размывается, поэтому опускаем элементы ниже. */
-const TOP_GAP = Platform.OS === 'web' ? 28 : 8;
+/** Мягкое золотое свечение (радиальный градиент) — подложка под таймер, кнопку, логотип. */
+export function Glow({ size, color, style }: { size: number; color?: string; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  const id = useRef('g' + Math.random().toString(36).slice(2, 8)).current;
+  return (
+    <View pointerEvents="none" style={[{ position: 'absolute', width: size, height: size }, style]}>
+      <Svg width={size} height={size}>
+        <Defs>
+          <RadialGradient id={id} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color ?? c.gold2} stopOpacity={c.dark ? 0.22 : 0.16} />
+            <Stop offset="0.55" stopColor={color ?? c.gold2} stopOpacity={c.dark ? 0.07 : 0.05} />
+            <Stop offset="1" stopColor={color ?? c.gold2} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect x={0} y={0} width={size} height={size} fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
+
+/** Отступ сверху: в браузере iPhone верхний край размывается, поэтому опускаем элементы чуть ниже. */
+const TOP_GAP = Platform.OS === 'web' ? 14 : 0;
+
+/** Круглая кнопка верхней строки (назад и т.п.). */
+export function RoundBtn({
+  icon, onPress, label, dark: onBlack,
+}: { icon: IconName; onPress: () => void; label: string; dark?: boolean }) {
+  const c = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        s.roundBtn,
+        { backgroundColor: onBlack ? 'rgba(255,255,255,0.10)' : c.card, opacity: pressed ? 0.6 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] },
+      ]}
+    >
+      <Icon name={icon} size={22} color={onBlack ? '#FFFFFF' : c.text} stroke={2.2} />
+    </Pressable>
+  );
+}
 
 /**
- * Экран: фон темы, безопасные поля, кнопка «назад», крупный заголовок, свайпы как на устройстве.
+ * Экран: фон темы, безопасные поля, верхняя строка (назад · метка · справа), крупный заголовок, свайпы как на устройстве.
  * Свайп вправо — назад (по умолчанию), свайп влево — onSwipeLeft. Вертикальная прокрутка внутри не мешает.
  * onSwipeRight={null} — экран без «назад» (главный).
+ * label — короткая золотая надпись капсом по центру верхней строки (название тренажёра на игровом экране).
  */
 export function Screen({
-  children, title, subtitle, onSwipeLeft, onSwipeRight, onSwipeUp, onSwipeDown, style, black, right,
+  children, title, subtitle, label, onSwipeLeft, onSwipeRight, onSwipeUp, onSwipeDown, style, black, right,
 }: {
   children: React.ReactNode;
   title?: string;
   subtitle?: string;
+  label?: string;
   onSwipeLeft?: () => void;
   onSwipeRight?: (() => void) | null;
   onSwipeUp?: () => void;
@@ -148,36 +232,28 @@ export function Screen({
   };
 
   return (
-    <SafeAreaView style={[{ flex: 1, backgroundColor: black ? '#000' : c.bg }]} edges={['top', 'bottom']}>
-      <View style={[{ flex: 1, paddingTop: TOP_GAP }, style]} {...pan.panHandlers}>
-        {showBack || right ? (
+    <SafeAreaView style={{ flex: 1, backgroundColor: black ? '#000' : c.bg }} edges={['top', 'bottom']}>
+      <View style={[{ flex: 1, paddingTop: TOP_GAP, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }, style]} {...pan.panHandlers}>
+        {showBack || right || label ? (
           <View style={s.topBar}>
-            {showBack ? (
-              <Pressable
-                onPress={goBack}
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel="Назад"
-                style={({ pressed }) => [
-                  s.backBtn,
-                  { backgroundColor: black ? 'rgba(255,255,255,0.10)' : c.card, borderColor: black ? 'transparent' : c.line, opacity: pressed ? 0.6 : 1 },
-                ]}
-              >
-                <Icon name="back" size={22} color={black ? '#FFFFFF' : c.text} stroke={2.2} />
-              </Pressable>
-            ) : (
-              <View />
-            )}
-            {right}
+            <View style={s.barSide}>{showBack ? <RoundBtn icon="back" label="Назад" onPress={goBack} dark={black} /> : null}</View>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              {label ? (
+                <Caps size={12} color={c.gold} style={{ textAlign: 'center' }}>
+                  {label}
+                </Caps>
+              ) : null}
+            </View>
+            <View style={[s.barSide, { alignItems: 'flex-end' }]}>{right}</View>
           </View>
         ) : null}
         {title ? (
-          <View style={{ paddingHorizontal: SP, paddingTop: showBack ? 4 : 12, paddingBottom: 16 }}>
-            <T w="b" size={32} style={{ lineHeight: 38, letterSpacing: -0.3 }}>
+          <View style={{ paddingHorizontal: SP, paddingTop: showBack ? 6 : 16, paddingBottom: 18 }}>
+            <T w="b" size={34} style={{ lineHeight: 40, letterSpacing: -0.5 }}>
               {title}
             </T>
             {subtitle ? (
-              <T size={16} color={c.textDim} style={{ marginTop: 2 }}>
+              <T size={16} color={c.textDim} style={{ marginTop: 4, lineHeight: 21 }}>
                 {subtitle}
               </T>
             ) : null}
@@ -189,9 +265,9 @@ export function Screen({
   );
 }
 
-/** Кнопка-«пилюля». fill — золотая (главное действие), frame — спокойная, plain — без фона. */
+/** Кнопка. fill — золотая (главное действие), frame — спокойная, plain — без фона. */
 export function Btn({
-  label, onPress, kind = 'frame', style, size = 17, disabled, icon, color,
+  label, onPress, kind = 'frame', style, size = 17, disabled, icon, color, iconRight,
 }: {
   label: string;
   onPress: () => void;
@@ -200,6 +276,7 @@ export function Btn({
   size?: number;
   disabled?: boolean;
   icon?: IconName;
+  iconRight?: IconName;
   color?: string;
 }) {
   const c = useColors();
@@ -213,30 +290,35 @@ export function Btn({
       style={({ pressed }) => [
         s.btn,
         {
-          backgroundColor: fill ? c.gold : kind === 'plain' ? 'transparent' : c.card,
-          borderColor: fill || kind === 'plain' ? 'transparent' : c.line,
-          opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
+          minHeight: Math.round(size * 3.3),
+          backgroundColor: fill ? c.gold : kind === 'plain' ? 'transparent' : c.card2,
+          opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
+        fill && c.dark ? s.goldShadow : null,
+        fill ? { shadowColor: c.gold } : null,
         style,
       ]}
     >
       {icon ? <Icon name={icon} size={size + 2} color={txt} /> : null}
-      <T w="b" size={size} color={txt} style={{ textAlign: 'center', letterSpacing: 0.3 }}>
+      <T w="b" size={size} color={txt} style={{ textAlign: 'center', letterSpacing: 0.4, lineHeight: Math.round(size * 1.2) }}>
         {label}
       </T>
+      {iconRight ? <Icon name={iconRight} size={size + 2} color={txt} /> : null}
     </Pressable>
   );
 }
 
-/** Плитка тренажёра: номер в золотом бейдже сверху, название снизу. */
+/** Плитка тренажёра: номер золотом сверху, название снизу, стрелка в углу. */
 export function Tile({
-  label, num, onPress, style,
+  label, num, onPress, style, best,
 }: {
   label: string;
   num?: number | string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
+  /** рекорд — маленьким золотым чипом */
+  best?: number;
 }) {
   const c = useColors();
   return (
@@ -244,19 +326,29 @@ export function Tile({
       onPress={onPress}
       style={({ pressed }) => [
         s.tile,
-        { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
+        { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
         style,
       ]}
     >
-      {num !== undefined ? (
-        <View style={[s.num, { backgroundColor: c.goldSoft }]}>
-          <T w="b" size={15} color={c.gold} style={{ lineHeight: 18 }}>
-            {num}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        {num !== undefined ? (
+          <T w="b" size={15} color={c.gold} style={{ lineHeight: 18, letterSpacing: 1 }}>
+            {String(num).padStart(2, '0')}
           </T>
-        </View>
-      ) : null}
+        ) : (
+          <View />
+        )}
+        {best !== undefined && best > 0 ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+            <Icon name="star" size={12} color={c.gold} stroke={2.4} />
+            <T w="b" size={12} color={c.gold} style={{ lineHeight: 15 }}>
+              {best}
+            </T>
+          </View>
+        ) : null}
+      </View>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <T w="b" size={15} style={{ lineHeight: 19, letterSpacing: 0.3 }}>
+        <T w="b" size={15} style={{ lineHeight: 19, letterSpacing: 0.4 }}>
           {label}
         </T>
       </View>
@@ -266,7 +358,7 @@ export function Tile({
 
 /** Строка меню: иконка, заголовок, подпись, стрелка. */
 export function MenuRow({
-  icon, title, sub, onPress, right, num,
+  icon, title, sub, onPress, right, num, style,
 }: {
   icon?: IconName;
   num?: number;
@@ -274,6 +366,7 @@ export function MenuRow({
   sub?: string;
   onPress: () => void;
   right?: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
 }) {
   const c = useColors();
   return (
@@ -281,14 +374,15 @@ export function MenuRow({
       onPress={onPress}
       style={({ pressed }) => [
         s.row,
-        { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] },
+        { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] },
+        style,
       ]}
     >
       {icon ? <IconBadge name={icon} /> : null}
       {num !== undefined ? (
-        <View style={[s.num, { width: 36, height: 36, borderRadius: 12, backgroundColor: c.goldSoft }]}>
-          <T w="b" size={15} color={c.gold} style={{ lineHeight: 18 }}>
-            {num}
+        <View style={{ width: 34, alignItems: 'flex-start' }}>
+          <T w="b" size={16} color={c.gold} style={{ lineHeight: 20, letterSpacing: 0.5 }}>
+            {String(num).padStart(2, '0')}
           </T>
         </View>
       ) : null}
@@ -297,25 +391,20 @@ export function MenuRow({
           {title}
         </T>
         {sub ? (
-          <T size={14} color={c.textDim} style={{ lineHeight: 18, marginTop: 1 }} numberOfLines={2}>
+          <T size={14} color={c.textDim} style={{ lineHeight: 18, marginTop: 2 }} numberOfLines={2}>
             {sub}
           </T>
         ) : null}
       </View>
       {right}
-      <Icon name="chevron" size={20} color={c.textDim} />
+      <Icon name="chevron" size={18} color={c.textDim} />
     </Pressable>
   );
 }
 
 /** Подпись над группой. */
-export function SectionLabel({ children }: { children: string }) {
-  const c = useColors();
-  return (
-    <T w="m" size={13} color={c.textDim} style={{ letterSpacing: 1, textTransform: 'uppercase', marginTop: 8, marginBottom: 2, marginLeft: 4 }}>
-      {children}
-    </T>
-  );
+export function SectionLabel({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
+  return <Caps style={[{ marginTop: 14, marginBottom: 2, marginLeft: 4 }, style]}>{children}</Caps>;
 }
 
 /** Карточка (вопрос, тезис, задание). gold — тонкая золотая рамка. */
@@ -326,24 +415,59 @@ export function Card({
   return <View style={[s.card, { backgroundColor: c.card, borderColor: gold ? c.goldLine : c.line }, style]}>{children}</View>;
 }
 
-/** Полоса со словом посередине экрана тренажёра. */
+/** Группа строк в одной карточке с разделителями (настройки, рекорды, лента). */
+export function Group({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  const items = React.Children.toArray(children).filter(Boolean);
+  return (
+    <View style={[{ backgroundColor: c.card, borderColor: c.line, borderWidth: 1, borderRadius: R.lg, overflow: 'hidden' }, style]}>
+      {items.map((ch, i) => (
+        <View key={i} style={{ borderTopWidth: i ? StyleSheet.hairlineWidth * 2 : 0, borderTopColor: c.line }}>
+          {ch}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Сцена со словом посередине экрана тренажёра: тонкие золотые засечки по углам. */
 export function Band({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useColors();
+  const corner = (pos: ViewStyle) => (
+    <View pointerEvents="none" style={[{ position: 'absolute', width: 22, height: 22, borderColor: c.gold }, pos]} />
+  );
   return (
-    <View style={[s.band, { backgroundColor: c.band, borderColor: c.goldLine }, style]}>
-      <View style={[s.bandAccent, { backgroundColor: c.gold }]} />
+    <View style={[s.band, { backgroundColor: c.band, borderColor: c.line }, style]}>
+      {corner({ top: 12, left: 12, borderTopWidth: 2, borderLeftWidth: 2, borderTopLeftRadius: 8 })}
+      {corner({ top: 12, right: 12, borderTopWidth: 2, borderRightWidth: 2, borderTopRightRadius: 8 })}
+      {corner({ bottom: 12, left: 12, borderBottomWidth: 2, borderLeftWidth: 2, borderBottomLeftRadius: 8 })}
+      {corner({ bottom: 12, right: 12, borderBottomWidth: 2, borderRightWidth: 2, borderBottomRightRadius: 8 })}
       {children}
     </View>
   );
 }
 
-/** Подсказка мелким текстом в «таблетке». */
-export function Hint({ children, style }: { children: string; style?: StyleProp<ViewStyle> }) {
+/** Подсказка мелким текстом внизу экрана. */
+export function Hint({ children, style, icon }: { children: string; style?: StyleProp<ViewStyle>; icon?: IconName }) {
   const c = useColors();
   return (
-    <View style={[{ alignSelf: 'center', backgroundColor: c.card, borderColor: c.line, borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 }, style]}>
+    <View style={[{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6 }, style]}>
+      {icon ? <Icon name={icon} size={14} color={c.textDim} /> : null}
       <T size={14} color={c.textDim} style={{ textAlign: 'center', lineHeight: 18 }}>
         {children}
+      </T>
+    </View>
+  );
+}
+
+/** Чип: маленькая «таблетка» с иконкой и текстом (серия, рекорд, счёт слов). */
+export function Chip({ label, icon, style, strong }: { label: string; icon?: IconName; style?: StyleProp<ViewStyle>; strong?: boolean }) {
+  const c = useColors();
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: strong ? c.gold : c.goldSoft, borderRadius: 999, paddingHorizontal: 12, height: 32 }, style]}>
+      {icon ? <Icon name={icon} size={15} color={strong ? c.onGold : c.gold} stroke={2.2} /> : null}
+      <T w="b" size={14} color={strong ? c.onGold : c.gold} style={{ lineHeight: 18 }}>
+        {label}
       </T>
     </View>
   );
@@ -354,71 +478,74 @@ export function Hint({ children, style }: { children: string; style?: StyleProp<
  * lines — сколько строк можно занять.
  */
 export function fitSize(text: string, base: number, lines = 1): number {
-  const avail = Math.min(Dimensions.get('window').width, 600) - 2 * SP - 40;
+  const avail = Math.min(Dimensions.get('window').width, MAX_W) - 2 * SP - 56;
   const longest = Math.max(1, ...text.split(/\s+/).map((w) => w.length));
   const perLine = Math.max(longest, Math.ceil(text.length / lines));
   return Math.max(20, Math.min(base, Math.floor(avail / (perLine * 0.64))));
 }
 
-/** Золотой круглый «+». */
+/** Золотой круглый «+» со свечением. */
 export function PlusButton({ onPress, size = 64 }: { onPress: () => void; size?: number }) {
   const c = useColors();
   return (
-    <Pressable
-      onPress={onPress}
-      hitSlop={16}
-      accessibilityRole="button"
-      accessibilityLabel="Плюс один"
-      style={({ pressed }) => ({
-        width: size, height: size, borderRadius: size / 2, backgroundColor: c.gold2,
-        alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.92 : 1 }],
-        shadowColor: c.gold2, shadowOpacity: c.dark ? 0.45 : 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8,
-      })}
-    >
-      {/* крестик из двух полосок — ровно по центру на любом шрифте */}
-      <View style={{ position: 'absolute', width: size * 0.4, height: size * 0.09, borderRadius: 3, backgroundColor: c.onGold }} />
-      <View style={{ position: 'absolute', width: size * 0.09, height: size * 0.4, borderRadius: 3, backgroundColor: c.onGold }} />
-    </Pressable>
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Glow size={size * 2.2} />
+      <Pressable
+        onPress={onPress}
+        hitSlop={16}
+        accessibilityRole="button"
+        accessibilityLabel="Плюс один"
+        style={({ pressed }) => ({
+          width: size, height: size, borderRadius: size / 2, backgroundColor: c.gold2,
+          alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.92 : 1 }],
+          shadowColor: c.gold2, shadowOpacity: c.dark ? 0.45 : 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8,
+        })}
+      >
+        {/* крестик из двух полосок — ровно по центру на любом шрифте */}
+        <View style={{ position: 'absolute', width: size * 0.36, height: size * 0.08, borderRadius: 3, backgroundColor: c.onGold }} />
+        <View style={{ position: 'absolute', width: size * 0.08, height: size * 0.36, borderRadius: 3, backgroundColor: c.onGold }} />
+      </Pressable>
+    </View>
   );
 }
 
-/** Степпер «− значение +». */
-export function Stepper({ value, onMinus, onPlus, width = 104 }: { value: string; onMinus: () => void; onPlus: () => void; width?: number }) {
+/** Степпер «− значение +» в общей «таблетке». */
+export function Stepper({ value, onMinus, onPlus, width = 92 }: { value: string; onMinus: () => void; onPlus: () => void; width?: number }) {
   const c = useColors();
-  const b = (label: string, f: () => void) => (
+  const b = (minus: boolean, f: () => void) => (
     <Pressable
       onPress={f}
       hitSlop={6}
       accessibilityRole="button"
-      style={({ pressed }) => [s.stepBtn, { backgroundColor: c.card2, opacity: pressed ? 0.6 : 1 }]}
+      accessibilityLabel={minus ? 'Меньше' : 'Больше'}
+      style={({ pressed }) => [s.stepBtn, { backgroundColor: pressed ? c.raised : 'transparent' }]}
     >
-      <T w="b" size={20} style={{ lineHeight: 22 }}>
-        {label}
-      </T>
+      <View style={{ width: 12, height: 2, borderRadius: 1, backgroundColor: c.text }} />
+      {!minus ? <View style={{ position: 'absolute', width: 2, height: 12, borderRadius: 1, backgroundColor: c.text }} /> : null}
     </Pressable>
   );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      {b('−', onMinus)}
+    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.card2, borderRadius: 14, padding: 3 }}>
+      {b(true, onMinus)}
       <T w="b" size={15} color={c.gold} numberOfLines={1} adjustsFontSizeToFit style={{ width, textAlign: 'center' }}>
         {value}
       </T>
-      {b('+', onPlus)}
+      {b(false, onPlus)}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  topBar: { height: 52, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  backBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  btn: { borderWidth: 1, borderRadius: R.md, paddingVertical: 15, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
-  tile: { borderWidth: 1, borderRadius: R.md + 2, padding: 14 },
-  num: { minWidth: 32, height: 32, paddingHorizontal: 8, borderRadius: 10, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderRadius: R.md + 2, paddingVertical: 14, paddingHorizontal: 14 },
-  card: { borderWidth: 1, borderRadius: R.md + 2, padding: 18 },
-  band: { marginHorizontal: SP, borderWidth: 1, borderRadius: R.lg, paddingVertical: 28, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  bandAccent: { position: 'absolute', top: 0, left: '35%', right: '35%', height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 },
-  stepBtn: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  topBar: { height: 56, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center' },
+  barSide: { width: 96, justifyContent: 'center' },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  btn: { borderRadius: R.md, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
+  goldShadow: { shadowOpacity: 0.28, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  tile: { borderWidth: 1, borderRadius: R.lg, padding: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderRadius: R.lg, paddingVertical: 14, paddingHorizontal: 14 },
+  card: { borderWidth: 1, borderRadius: R.lg, padding: 20 },
+  band: { borderWidth: 1, borderRadius: R.xl, paddingVertical: 34, paddingHorizontal: 26, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  stepBtn: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
 });
 
 export const styles = s;

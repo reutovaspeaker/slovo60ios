@@ -7,7 +7,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { BubbleScreen } from '../../components/Bubble';
 import { ResultScreen } from '../../components/Result';
 import { useAwake, useOnBackground, useSession } from '../../components/hooks';
-import { Btn, Card, MenuRow, Screen, T } from '../../components/ui';
+import { Btn, Caps, Card, Chip, MenuRow, Screen, T } from '../../components/ui';
 import { clock, wordCount } from '../../logic/core';
 import { RULES } from '../../logic/rules';
 import { BASES } from '../../data/bases';
@@ -56,34 +56,35 @@ export function TeleCardScreen() {
   const words = textWords(index);
   const minutes = words / settings.tele_wpm;
   return (
-    <Screen onSwipeLeft={() => nav.replace('TeleRead', { index })}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 28, gap: 14 }}>
-        <T w="b" size={30} style={{ lineHeight: 36 }}>
+    <Screen label="Телесуфлёр" onSwipeLeft={() => nav.replace('TeleRead', { index })}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20, gap: 14, flexGrow: 1 }}>
+        <Caps color={c.gold}>{`текст ${index + 1} · ${t.genre}`}</Caps>
+        <T w="b" size={32} style={{ lineHeight: 38, letterSpacing: -0.3, marginTop: -6 }}>
           {t.title}
         </T>
-        <T size={17} color={c.gold}>
-          {t.genre} · {words} слов · ≈ {clock(Math.round(minutes * 60))} при {settings.tele_wpm} сл/мин
-        </T>
-        <Card gold={false} style={{ backgroundColor: c.card2 }}>
-          <T size={15} color={c.gold}>
-            Речевая задача
-          </T>
-          <T w="m" size={20}>
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          <Chip label={`${words} слов`} />
+          <Chip icon="clock" label={`≈ ${clock(Math.round(minutes * 60))}`} />
+          <Chip label={`${settings.tele_wpm} сл/мин`} />
+        </View>
+        <Card style={{ backgroundColor: c.card2, borderColor: 'transparent', gap: 6 }}>
+          <Caps color={c.gold}>Речевая задача</Caps>
+          <T w="m" size={20} style={{ lineHeight: 27 }}>
             {t.task}
           </T>
         </Card>
         {t.hint ? (
-          <Card gold>
-            <T w="b" size={18} color={c.gold} style={{ marginBottom: 6 }}>
-              Настройся
-            </T>
-            <T size={20} style={{ lineHeight: 28 }}>
+          <Card gold style={{ gap: 6 }}>
+            <Caps color={c.gold}>Настройся</Caps>
+            <T size={19} style={{ lineHeight: 28 }}>
               {t.hint}
             </T>
           </Card>
         ) : null}
-        <Btn label="ПУСК" kind="fill" icon="play" size={20} onPress={() => nav.replace('TeleRead', { index })} />
       </ScrollView>
+      <View style={{ paddingHorizontal: 20, paddingBottom: 12, paddingTop: 4 }}>
+        <Btn label="ПУСК" kind="fill" icon="play" size={19} onPress={() => nav.replace('TeleRead', { index })} />
+      </View>
     </Screen>
   );
 }
@@ -165,6 +166,7 @@ export function TeleReadScreen() {
   if (finished)
     return (
       <ResultScreen
+        label="Телесуфлёр"
         title="ГОТОВО!"
         sub={`${t.title}\n\nВремя: ${clock(Math.round(finished.sec))}\nТемп: ${finished.wpm} слов/мин`}
         onAgain={() => nav.replace('TeleCard', { index })}
@@ -172,7 +174,7 @@ export function TeleReadScreen() {
     );
 
   return (
-    <Screen black onSwipeUp={() => speed(10)} onSwipeDown={() => speed(-10)}>
+    <Screen black label="Телесуфлёр" onSwipeUp={() => speed(10)} onSwipeDown={() => speed(-10)}>
       <View style={{ paddingHorizontal: 16, paddingTop: 6 }}>
         <T w="b" size={18} color="#FFFFFF" numberOfLines={1}>
           {t.title}
