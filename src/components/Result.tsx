@@ -25,7 +25,7 @@ export function ResultScreen({
   const { k } = useLayout();
   const nav = useNavigation();
   const back = () => nav.canGoBack() && nav.goBack();
-  const big = Math.round(120 * k);
+  const big = Math.round(150 * k);
   return (
     <BubbleScreen
       who="olya"
